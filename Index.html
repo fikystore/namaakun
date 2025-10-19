@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Nama Random MacroDroid</title>
+<style>
+  body { font-family: Arial; background: #f6f6f6; padding: 15px; }
+  h2 { text-align:center; margin-bottom:15px; }
+  table { width: 100%; border-collapse: collapse; background: white; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  th { background: #333; color: white; }
+  button {
+    background: #007bff; color: white; border: none; padding: 6px 10px;
+    border-radius: 5px; cursor: pointer; transition: 0.2s;
+  }
+  button:hover { background: #0056b3; }
+  .delete { background: #dc3545; }
+  .delete:hover { background: #a71d2a; }
+  .add, .gender { margin-bottom: 10px; }
+  .add { background: #28a745; }
+  .add:hover { background: #1e7e34; }
+  .gender { background: #6f42c1; }
+  .gender:hover { background: #563d7c; }
+</style>
+</head>
+<body>
+
+<h2>Generator Nama Random MacroDroid</h2>
+
+<div style="text-align:center; margin-bottom:10px;">
+  <button class="gender" onclick="setGender('male')">Nama Laki-laki</button>
+  <button class="gender" onclick="setGender('female')">Nama Perempuan</button>
+  <button class="add" onclick="addRandomName()">Tambah Nama</button>
+</div>
+
+<p id="status" style="font-weight:bold; text-align:center;">Jenis kelamin: <span id="genderLabel">Laki-laki</span></p>
+
+<table id="nameTable">
+  <thead>
+    <tr>
+      <th>FIRST</th>
+      <th>AKSI</th>
+      <th>LAST</th>
+      <th>AKSI</th>
+      <th>SALIN</th>
+      <th>HAPUS</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let currentGender = "male";
+
+const syllablesMale = ["ra","ri","di","fa","fi","ka","za","da","an","ad","re","ri","jo","el","al","ha","na","ar","ma","ga","ya","na","fi","ri","lu","sa","ta","za","ra","ka","man","rio","dhi","gal","fer","wan"];
+const syllablesFemale = ["na","ni","la","li","ya","ti","ra","si","da","di","mi","ma","fi","za","ka","sa","re","ci","va","za","an","na","da","ia","el","ka","ra","ya","ta","vi","mel","rina","sya","tia","nur","ani"];
+
+function makeName(gender) {
+  const s = gender === "male" ? syllablesMale : syllablesFemale;
+  let name = "";
+  const len = 2 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < len; i++) {
+    name += s[Math.floor(Math.random() * s.length)];
+  }
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+function generateName() {
+  const first = makeName(currentGender);
+  let last = makeName(currentGender);
+  while (last === first) last = makeName(currentGender);
+  return [first, last];
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text);
+}
+
+function deleteRow(btn) {
+  btn.parentNode.parentNode.remove();
+  updateSalinRow();
+}
+
+function addRandomName() {
+  const [first, last] = generateName();
+  const tbody = document.getElementById("tableBody");
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${first}</td>
+    <td><button aria-label="Copy First" title="Copy">${first}</button></td>
+    <td>${last}</td>
+    <td><button aria-label="Copy Last" title="Copy">${last}</button></td>
+    <td><button aria-label="Copy Both" title="Copy">${first} ${last}</button></td>
+    <td><button class='delete' aria-label='Hapus' title='Hapus'>Delete</button></td>
+  `;
+  const btns = row.querySelectorAll("button");
+  btns[0].onclick = () => copyText(first);
+  btns[1].onclick = () => copyText(last);
+  btns[2].onclick = () => copyText(first + " " + last);
+  btns[3].onclick = () => deleteRow(btns[3]);
+  tbody.appendChild(row);
+  updateSalinRow();
+}
+
+function updateSalinRow() {
+  const rows = document.querySelectorAll("#tableBody tr");
+  rows.forEach((r, i) => {
+    const btns = r.querySelectorAll("button");
+    if (i === 0) {
+      btns[0].innerText = "Salin1";
+      btns[1].innerText = "Salin2";
+      btns[2].innerText = "Salin";
+    } else {
+      btns[0].innerText = "Copy";
+      btns[1].innerText = "Copy";
+      btns[2].innerText = "Copy";
+    }
+  });
+}
+
+function setGender(gender) {
+  currentGender = gender;
+  document.getElementById("genderLabel").innerText = gender === "male" ? "Laki-laki" : "Perempuan";
+  document.getElementById("tableBody").innerHTML = "";
+  for (let i = 0; i < 10; i++) addRandomName();
+}
+
+for (let i = 0; i < 10; i++) addRandomName();
+</script>
+
+</body>
+</html>
